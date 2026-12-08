@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Обработка испытания сваи — вариант 15</title>
+<style>
+:root{--green:#176b4b;--green2:#e8f4ed;--ink:#20352b;--muted:#607268;--line:#d5e2d9;--red:#b42318;--redbg:#fff0ee;--gold:#8a6418}
+*{box-sizing:border-box}body{margin:0;background:#f3f7f4;color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,#104d38,#21845c);color:white;padding:28px max(22px,calc((100vw - 1180px)/2))}
+header .top{font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.12;margin:8px 0}
+header p{margin:8px 0 0;max-width:760px;color:#e3f2e9}
+main{max-width:1180px;margin:26px auto;padding:0 20px 50px;display:grid;gap:18px}
+.card{background:white;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 8px 28px #173d2910}
+h2{font-size:21px;margin:0 0 14px;color:#174e38}
+h3{font-size:16px;margin:0 0 8px}
+.muted{color:var(--muted);font-size:14px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button,.button{border:0;border-radius:10px;padding:11px 16px;font-weight:650;cursor:pointer;background:var(--green);color:white;font-size:14px}
+button.secondary,.button.secondary{background:var(--green2);color:var(--green);border:1px solid #c8dfd0}
+button.danger{background:#fff0ee;color:var(--red);border:1px solid #f3c6c1}
+button:disabled{opacity:.55;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+label{display:block;font-size:13px;font-weight:650;color:#385347;margin-bottom:5px}
+input,select{width:100%;border:1px solid #cbd9d0;border-radius:9px;padding:11px 12px;font:inherit;color:var(--ink);background:white}
+input:focus,select:focus{outline:3px solid #d5ecdf;border-color:var(--green)}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+table{width:100%;border-collapse:collapse;min-width:560px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left}th{font-size:12px;color:#527060;background:#f6faf7}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+td input{min-width:110px;padding:8px}
+.badge{display:inline-block;border-radius:999px;padding:4px 9px;background:#edf5ef;color:#246044;font-size:12px;font-weight:700}
+.badge.error{background:var(--redbg);color:var(--red)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.metric{background:#f7faf8;border:1px solid var(--line);border-radius:13px;padding:15px}
+.metric .value{font-size:27px;font-weight:750;color:var(--green);line-height:1.2}
+.metric .label{font-size:12px;color:var(--muted);margin-top:4px}
+.notice{border-radius:12px;padding:14px 16px;background:#fff8e9;border:1px solid #f0dfb8;color:#654d1c}
+.result{border-radius:12px;padding:15px;background:var(--green2);border:1px solid #c4dfce}
+.result.warn{background:#fff8e9;border-color:#f0dfb8;color:#654d1c}
+.result.error{background:var(--redbg);border-color:#f1c5bf;color:var(--red)}
+canvas{width:100%;height:330px;display:block}
+small{font-size:12px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:0 20px 30px}
+@media(max-width:760px){.grid,.metrics{grid-template-columns:1fr}.card{padding:17px}header{padding:24px 20px}canvas{height:250px}}
+</style>
+</head>
+<body>
+<header><div class="top">Инженерный помощник · ПЗ №27 · вариант 15</div><h1>Обработка испытания сваи</h1><p>Обработка ступенчатого статического испытания: таблица нагрузки и осадки, проверка последовательности, график P–s и сохранение журнала.</p></header>
+<main>
+<section class="card">
+<h2>1. Паспорт испытания</h2>
+<div class="grid">
+<div><label for="pileId">Обозначение сваи / объекта</label><input id="pileId" placeholder="Например, С-1 / объект 01"></div>
+<div><label for="testType">Вид испытания</label><select id="testType"><option>Статическое вдавливание</option><option>Статическое выдергивание</option><option>Статическое горизонтальное</option></select></div>
+<div><label for="soil">Грунт под нижним концом сваи</label><select id="soil"><option value="">Не указан</option><option>Песчаный</option><option>Глинистый — твёрдый / тугопластичный</option><option>Глинистый — мягкопластичный / текучий</option><option>Другой / не определён</option></select></div>
+</div>
+<p class="muted">Указывайте фактические данные из журнала испытания. Не вводите демонстрационные значения как реальные измерения.</p>
+</section>
+<section class="card">
+<h2>2. Ступени нагрузки и измеренная осадка</h2>
+<p class="muted">Для каждой ступени внесите нагрузку P (кН) и соответствующую осадку s (мм). Нагрузки должны возрастать; осадка не должна уменьшаться. Нулевую начальную осадку допускается оставить для исходного отсчёта.</p>
+<div class="tablewrap"><table><thead><tr><th>№</th><th>Нагрузка P, кН</th><th>Осадка s, мм</th><th>Прирост Δs, мм</th><th>Проверка</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="toolbar" style="margin-top:14px"><button class="secondary" id="addRow">＋ Добавить ступень</button><button class="secondary" id="demo">Загрузить учебный пример</button><button class="danger" id="clear">Очистить</button></div>
+</section>
+<section class="card">
+<h2>3. Результат обработки</h2>
+<div class="toolbar" style="margin-bottom:14px"><button id="calculate">Проверить и обработать данные</button><span id="status" class="badge">Ожидает данных</span></div>
+<div id="errors" aria-live="polite"></div>
+<div class="metrics">
+<div class="metric"><div class="value" id="count">—</div><div class="label">Количество ступеней</div></div>
+<div class="metric"><div class="value" id="maxP">—</div><div class="label">Максимальная измеренная нагрузка, кН</div></div>
+<div class="metric"><div class="value" id="lastS">—</div><div class="label">Осадка на последней внесённой ступени, мм</div></div>
+</div>
+<div style="margin-top:14px" id="conclusion" class="notice">После ввода данных нажмите «Проверить и обработать данные».</div>
+</section>
+<section class="card">
+<h2>4. График «нагрузка — осадка»</h2>
+<canvas id="chart" width="1000" height="420" aria-label="График нагрузки от осадки"></canvas>
+<small>Точки соединены в порядке нагружения. По оси X — осадка s, мм; по оси Y — нагрузка P, кН.</small>
+</section>
+<section class="card">
+<h2>5. Сохранение и выгрузка</h2>
+<div class="grid">
+<div style="grid-column:span 2"><label for="scriptUrl">URL веб-приложения Google Apps Script</label><input id="scriptUrl" type="url" value="https://script.google.com/macros/s/AKfycbws1MGrWS906hvOQlSWFOZk49ctGBbjlicsCcKWb0x5GNhGrsQXOGn3Vt2LPzhd-2MF/exec" placeholder="URL веб-приложения …/exec"><div class="hint">Сначала разверните проект Apps Script как веб-приложение и вставьте сюда URL, заканчивающийся на /exec. Ссылка на редактор проекта не подходит. Данные будут записываться в связанную таблицу на листы «Журнал испытаний» и «Ступени нагрузки». Ссылка на таблицу доступна внизу.</div></div>
+<div><label>&nbsp;</label><button id="save" style="width:100%">Сохранить в Google Sheets</button></div>
+</div>
+<div class="toolbar" style="margin-top:12px"><button class="secondary" id="csv">Скачать CSV</button><button class="secondary" id="json">Скачать JSON</button><a class="button secondary" href="https://docs.google.com/spreadsheets/d/1Z7lWB4BImZQ1wZ9Qr7vWYirVtg-JR_jGJ5mgiK74E8U/edit?hl=ru&gid=0#gid=0" target="_blank" rel="noopener">Открыть Google Sheets ↗</a></div>
+<div id="saveMessage" class="muted" style="margin-top:10px" aria-live="polite">Пока ничего не сохранено.</div>
+</section>
+<section class="card">
+<h2>Нормативные ограничения и предупреждение</h2>
+<div class="notice"><b>Важно:</b> последняя ступень испытательной нагрузки не принимается программой автоматически за несущую способность сваи. Инструмент обрабатывает введённый ряд P–s и показывает измеренные значения. Нормативная оценка требует полного журнала, программы испытаний, сведений о свае и грунте и применения критериев СП/ГОСТ специалистом.</div>
+<p class="muted">Нормативная база задания: СП 24.13330.2021, раздел 7.3; ГОСТ 5686-2020, раздел 8.2 (статические испытания). На ступенях нагрузка прикладывается по программе испытаний; фиксируются отсчёты приборов и контролируется условная стабилизация деформации. В этом приложении отсутствует автоматический расчёт Fd и автоматическое назначение несущей способности.</p>
+<p><a href="https://protect.gost.ru/sp/details/1e90a34c-6379-4236-8256-38be93e29766" target="_blank" rel="noopener">Карточка СП 24.13330.2021 в Росстандарте</a> · <a href="https://protect.gost.ru/gost/details/dc125170-ca7e-4682-845e-d7aded300e9d" target="_blank" rel="noopener">Карточка ГОСТ 5686-2020 в Росстандарте</a></p>
+</section>
+</main>
+<footer>Учебный инструмент · Магомедов Магомед · группа 1132 · вариант 15</footer>
+<script>
+const $=id=>document.getElementById(id);
+let processed=[];
+function addRow(p="",s=""){const tr=document.createElement("tr");tr.innerHTML=`<td class="n"></td><td><input class="p" type="number" min="0.000001" step="any" placeholder="кН" value="${p}"></td><td><input class="s" type="number" min="0" step="any" placeholder="мм" value="${s}"></td><td class="delta">—</td><td class="check"><span class="badge">Не проверено</span></td><td><button class="danger remove" type="button" aria-label="Удалить ступень">×</button></td>`;tr.querySelector(".remove").onclick=()=>{tr.remove();renumber()};$("rows").appendChild(tr);renumber()}
+function renumber(){[...$("rows").rows].forEach((r,i)=>r.querySelector(".n").textContent=String(i+1).padStart(2,"0"))}
+function rowsData(){return [...$("rows").rows].map((r,i)=>({stage:i+1,p:r.querySelector(".p").value,s:r.querySelector(".s").value,row:r}))}
+function validate(){
+ const arr=rowsData(),errs=[];let prevP=-Infinity,prevS=-Infinity;
+ if(!arr.length)errs.push("Добавьте хотя бы одну ступень нагрузки.");
+ arr.forEach((x,i)=>{
+  const p=x.p.trim()===""?NaN:Number(x.p),s=x.s.trim()===""?NaN:Number(x.s);
+  const local=[];
+  if(!Number.isFinite(p))local.push("нагрузка не заполнена или не является числом");
+  else if(p<=0)local.push("нагрузка должна быть больше нуля");
+  else if(p>1e7)local.push("нагрузка превышает контрольный предел 10 000 000 кН");
+  if(!Number.isFinite(s))local.push("осадка не заполнена или не является числом");
+  else if(s<0)local.push("осадка не может быть отрицательной");
+  else if(s>1e6)local.push("осадка превышает контрольный предел 1 000 000 мм");
+  if(Number.isFinite(p)&&p>0&&p<=1e7&&p<=prevP)local.push("нагрузка должна строго возрастать");
+  if(Number.isFinite(s)&&s>=0&&s<=1e6&&s<prevS)local.push("осадка не должна уменьшаться при росте нагрузки");
+  if(Number.isFinite(p)&&p>0&&p<=1e7)prevP=p;
+  if(Number.isFinite(s)&&s>=0&&s<=1e6)prevS=s;
+  x.row.querySelector(".check").innerHTML=local.length?'<span class="badge error">Ошибка</span>':'<span class="badge">OK</span>';
+  x.row.querySelector(".delta").textContent=i&&Number.isFinite(s)&&Number.isFinite(Number(arr[i-1].s))?(s-Number(arr[i-1].s)).toFixed(3).replace(".",","):"—";
+  if(local.length)errs.push(`Ступень ${i+1}: ${local.join("; ")}.`);
+  x.p=p;x.s=s;
+ });
+ return {arr,errs};
+}
+function draw(data=[]){
+ const c=$("chart"),ctx=c.getContext("2d"),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);
+ const L=75,R=35,T=25,B=65,pw=w-L-R,ph=h-T-B;
+ ctx.strokeStyle="#dce7df";ctx.lineWidth=1;ctx.font="14px Arial";ctx.fillStyle="#53695d";
+ for(let i=0;i<=5;i++){let y=T+ph*i/5;ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(w-R,y);ctx.stroke();ctx.fillText(String(Math.round((5-i)*(Math.max(1,...data.map(x=>x.p||0))/5))),18,y+5)}
+ for(let i=0;i<=5;i++){let x=L+pw*i/5;ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,T+ph);ctx.stroke();ctx.fillText((Math.max(1,...data.map(x=>x.s||0))*i/5).toFixed(1),x-10,h-35)}
+ ctx.fillStyle="#244c37";ctx.font="bold 15px Arial";ctx.fillText("P, кН",L,T-6);ctx.fillText("s, мм",w/2-18,h-8);
+ if(!data.length){ctx.fillStyle="#7a8d81";ctx.font="18px Arial";ctx.fillText("После обработки здесь появится график P–s",L+80,T+ph/2);return}
+ const maxS=Math.max(1,...data.map(x=>x.s)),maxP=Math.max(1,...data.map(x=>x.p));
+ const pts=data.map(x=>({x:L+x.s/maxS*pw,y:T+ph-x.p/maxP*ph}));
+ ctx.strokeStyle="#19724f";ctx.lineWidth=4;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
+ pts.forEach((p,i)=>{ctx.beginPath();ctx.arc(p.x,p.y,6,0,Math.PI*2);ctx.fillStyle="#19724f";ctx.fill();ctx.fillStyle="#315b45";ctx.font="13px Arial";ctx.fillText(String(i+1),p.x+8,p.y-8)});
+}
+function process(){
+ const {arr,errs}=validate();$("errors").innerHTML=errs.length?`<div class="result error"><b>Исправьте ошибки:</b><ul>${errs.map(e=>`<li>${e}</li>`).join("")}</ul></div>`:"";
+ if(errs.length){$("status").textContent="Есть ошибки";$("status").className="badge error";$("conclusion").className="result error";$("conclusion").textContent="Обработка остановлена. Исправьте отмеченные поля.";processed=[];draw();$("count").textContent="—";$("maxP").textContent="—";$("lastS").textContent="—";return false}
+ processed=arr.map((x,i)=>({stage:i+1,load_kN:x.p,settlement_mm:x.s,increment_mm:i?x.s-arr[i-1].s:null}));
+ $("status").textContent="Данные проверены";$("status").className="badge";
+ $("count").textContent=String(arr.length);$("maxP").textContent=Math.max(...arr.map(x=>x.p)).toLocaleString("ru-RU",{maximumFractionDigits:3});$("lastS").textContent=arr[arr.length-1].s.toLocaleString("ru-RU",{maximumFractionDigits:3});
+ $("conclusion").className="result warn";$("conclusion").innerHTML="<b>Ряд введённых измерений прошёл базовую проверку.</b><br>Показаны максимальная измеренная нагрузка и осадка последней ступени. Это не является автоматическим заключением о несущей способности сваи; нормативную оценку выполняют по полной программе и журналу испытаний.";
+ draw(processed);return true;
+}
+function payload(){return {variant:15,student:"Магомедов Магомед",group:"1132",toolName:"Обработка испытания сваи",pileId:$("pileId").value,testType:$("testType").value,soil:$("soil").value,inputs:{stages:processed.map(x=>({stage:x.stage,load_kN:x.load_kN,settlement_mm:x.settlement_mm,increment_mm:x.increment_mm}))},results:{stageCount:processed.length,maxMeasuredLoad_kN:Math.max(...processed.map(x=>x.load_kN)),lastSettlement_mm:processed[processed.length-1].settlement_mm,increments_mm:processed.map(x=>x.increment_mm)},conclusion:"Ряд прошёл базовую проверку; несущая способность автоматически не назначается.",warnings:"Последняя ступень испытательной нагрузки не равна автоматически несущей способности сваи."}}
+function download(name,content,type){const a=document.createElement("a"),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+$("addRow").onclick=()=>addRow();$("calculate").onclick=process;
+$("clear").onclick=()=>{$("rows").innerHTML="";addRow();processed=[];process();$("saveMessage").textContent="Данные очищены."};
+$("demo").onclick=()=>{$("rows").innerHTML="";[[100,.4],[200,.8],[300,1.3],[400,2.1],[500,3.8]].forEach(x=>addRow(...x));process();$("saveMessage").textContent="Загружен учебный пример. Не является реальным протоколом испытания."};
+$("csv").onclick=()=>{if(!processed.length&&!process())return;const lines=["stage,load_kN,settlement_mm,increment_mm",...processed.map(x=>[x.stage,x.load_kN,x.settlement_mm,x.increment_mm??""].join(","))];download("pile_test_variant15.csv","\uFEFF"+lines.join("\n"),"text/csv;charset=utf-8")};
+$("json").onclick=()=>{if(!processed.length&&!process())return;download("pile_test_variant15.json",JSON.stringify(payload(),null,2),"application/json")};
+$("save").onclick=()=>{
+ if(!processed.length&&!process())return;
+ const url=$("scriptUrl").value.trim();
+ if(!url){$("saveMessage").textContent="URL Apps Script не указан. Проверьте адрес веб-приложения (…/exec).";return}
+ if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(url)){$("saveMessage").textContent="Проверьте URL: нужен адрес веб-приложения Google Apps Script, заканчивающийся на /exec.";return}
+ // Обычная отправка HTML-формы в iframe не требует CORS-разрешений от Google.
+ let frame=document.getElementById("appsScriptResultFrame");
+ if(!frame){frame=document.createElement("iframe");frame.name="appsScriptResultFrame";frame.id="appsScriptResultFrame";frame.style.display="none";document.body.appendChild(frame);}
+ const form=document.createElement("form");
+ form.method="POST";form.action=url;form.target="appsScriptResultFrame";
+ form.acceptCharset="UTF-8";form.style.display="none";
+ const field=document.createElement("input");field.type="hidden";field.name="payload";field.value=JSON.stringify(payload());
+ form.appendChild(field);document.body.appendChild(form);
+ $("saveMessage").textContent="Запрос отправлен в Google Apps Script. Подтверждение записи проверьте в Google Sheets: должны появиться строка в «Журнал испытаний» и строки ступеней в «Ступени нагрузки». Если записей нет, проверьте, что в развернутом проекте установлен актуальный Code.gs.";
+ form.submit();form.remove();
+};
+addRow();draw();
+</script>
+</body></html>
